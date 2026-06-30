@@ -1,0 +1,71 @@
+# =============================================================================
+# rabbitmq.yaml — RabbitMQ Event Bus Configuration
+# =============================================================================
+
+rabbitmq:
+  exchange:
+    name: fraud_detection
+    type: direct              # Direct exchange — messages routed by exact routing key
+    durable: true             # Survive broker restarts
+
+  # Queue and routing key definitions
+  # Every service publishes/subscribes using these keys — never hardcoded strings
+  queues:
+
+    transaction_scored:
+      name: transaction.scored
+      routing_key: transaction.scored
+      durable: true
+      description: "Published by fraud_engine after ML inference completes"
+
+    investigation_triggered:
+      name: investigation.triggered
+      routing_key: investigation.triggered
+      durable: true
+      description: "Published by gateway when decision engine routes to INVESTIGATE"
+
+    investigation_progress:
+      name: investigation.progress
+      routing_key: investigation.progress
+      durable: true
+      description: "Published by each LangGraph agent node as it executes"
+
+    investigation_completed:
+      name: investigation.completed
+      routing_key: investigation.completed
+      durable: true
+      description: "Published when report_generator finishes — triggers HITL pause"
+
+    review_required:
+      name: review.required
+      routing_key: review.required
+      durable: true
+      description: "Published by LangGraph interrupt_before — alerts analyst"
+
+    review_submitted:
+      name: review.submitted
+      routing_key: review.submitted
+      durable: true
+      description: "Published by gateway when analyst submits APPROVE/REJECT/ESCALATE"
+
+    notification_send:
+      name: notification.send
+      routing_key: notification.send
+      durable: true
+      description: "Consumed by notification service → broadcast to WebSocket clients"
+
+    audit_write:
+      name: audit.write
+      routing_key: audit.write
+      durable: true
+      description: "Consumed by audit service → INSERT into audit_trail table"
+
+  consumer:
+    prefetch_count: 1         # Process one message at a time per consumer
+    auto_ack: false           # Explicit acknowledgement required
+
+  retry:
+    max_attempts: 3
+    initial_delay_ms: 1000
+    backoff_multiplier: 2.0   # Exponential backoff
+    dead_letter_exchange: fraud_detection.dlx

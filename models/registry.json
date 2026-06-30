@@ -1,0 +1,82 @@
+{
+  "registry_version": "1.0",
+  "last_updated": "2024-01-15T00:00:00Z",
+  "active_model": "fraud_rf_v1",
+  "models": [
+    {
+      "id": "fraud_rf_v1",
+      "name": "Fraud Random Forest v1",
+      "algorithm": "RandomForestClassifier",
+      "version": "1.0.0",
+      "file": "models/fraud_rf_v1.joblib",
+      "created_at": "2024-01-15T00:00:00Z",
+      "training_dataset": "ieee_cis_fraud_detection",
+      "feature_version": "v1",
+      "is_active": true,
+      "metrics": {
+        "accuracy": null,
+        "precision": null,
+        "recall": null,
+        "f1_score": null,
+        "roc_auc": null
+      },
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_depth": 15,
+        "min_samples_split": 5,
+        "class_weight": "balanced"
+      },
+      "notes": "Baseline Random Forest model. Train using scripts/train.ps1"
+    },
+    {
+      "id": "fraud_xgb_v2",
+      "name": "Fraud XGBoost v2",
+      "algorithm": "XGBClassifier",
+      "version": "2.0.0",
+      "file": "models/fraud_xgb_v2.joblib",
+      "created_at": null,
+      "training_dataset": "ieee_cis_fraud_detection",
+      "feature_version": "v1",
+      "is_active": false,
+      "metrics": {
+        "accuracy": null,
+        "precision": null,
+        "recall": null,
+        "f1_score": null,
+        "roc_auc": null
+      },
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_depth": 8,
+        "learning_rate": 0.05,
+        "scale_pos_weight": 10
+      },
+      "notes": "XGBoost model. Not yet trained."
+    },
+    {
+      "id": "fraud_lgbm_v3",
+      "name": "Fraud LightGBM v3",
+      "algorithm": "LGBMClassifier",
+      "version": "3.0.0",
+      "file": "models/fraud_lgbm_v3.joblib",
+      "created_at": null,
+      "training_dataset": "ieee_cis_fraud_detection",
+      "feature_version": "v1",
+      "is_active": false,
+      "metrics": {
+        "accuracy": null,
+        "precision": null,
+        "recall": null,
+        "f1_score": null,
+        "roc_auc": null
+      },
+      "hyperparameters": {
+        "n_estimators": 500,
+        "num_leaves": 63,
+        "learning_rate": 0.05,
+        "class_weight": "balanced"
+      },
+      "notes": "LightGBM model. Not yet trained."
+    }
+  ]
+}

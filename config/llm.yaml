@@ -1,0 +1,45 @@
+# =============================================================================
+# llm.yaml — LLM Provider Configuration
+# Switch models by changing the 'model' field. No code changes required.
+# =============================================================================
+
+llm:
+  provider: ollama              # ollama | openai | gemini
+                                # Override with LLM_PROVIDER env variable
+
+  # Ollama (default — local inference, zero API cost)
+  ollama:
+    base_url: http://localhost:11434
+    model: qwen2.5:7b-instruct-q4_K_M   # Daily dev: 4.5 GB VRAM
+    # Alternatives:
+    #   phi4-mini                        # Fast iteration: 2.5 GB VRAM
+    #   llama3.1:8b                      # Benchmark quality: 5.5 GB VRAM
+    temperature: 0.1
+    max_tokens: 2048
+    timeout_seconds: 120
+    keep_alive: 5m              # Unload model after 5 min idle
+
+  # OpenAI (optional cloud fallback)
+  openai:
+    model: gpt-4o-mini
+    temperature: 0.1
+    max_tokens: 2048
+
+  # Google Gemini (optional cloud fallback)
+  gemini:
+    model: gemini-1.5-flash
+    temperature: 0.1
+    max_tokens: 2048
+
+  # Fallback: template engine (used when Ollama is unreachable — profile 'core')
+  # No API calls. Generates reports from structured templates using real data.
+  fallback:
+    enabled: true
+    mode: template              # template = Jinja2-driven structured reports
+
+# Embedding model (sentence-transformers — always local, no API cost)
+embeddings:
+  model: all-MiniLM-L6-v2
+  dimension: 384
+  batch_size: 32
+  cache_enabled: true

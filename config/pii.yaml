@@ -1,0 +1,86 @@
+# =============================================================================
+# pii.yaml — PII Detection, Classification, and Masking Rules
+# =============================================================================
+
+pii:
+  # Sensitivity classification levels
+  # Used to determine what must be masked before LLM invocation
+  classification:
+    RESTRICTED:               # Must always be masked — never sent to LLM
+      - aadhaar
+      - pan
+      - passport
+      - card_number
+      - account_number
+      - cvv
+    CONFIDENTIAL:             # Masked before LLM, shown to analysts with permission
+      - full_name
+      - phone
+      - email
+      - date_of_birth
+      - address
+    INTERNAL:                 # Shared within the system but not externally
+      - upi_id
+      - ifsc
+      - customer_id_reference
+    PUBLIC:                   # No masking required
+      - risk_category
+      - income_band
+      - merchant_name
+
+  # Regex patterns for each PII entity type
+  patterns:
+    aadhaar:
+      regex: '\b\d{4}\s?\d{4}\s?\d{4}\b'
+      description: "12-digit Aadhaar number (with or without spaces)"
+      mask_template: "XXXX-XXXX-{last4}"
+
+    pan:
+      regex: '\b[A-Z]{5}[0-9]{4}[A-Z]{1}\b'
+      description: "10-character PAN card number"
+      mask_template: "XXXXX{last5}"         # e.g., XXXXX4561F
+
+    passport:
+      regex: '\b[A-Z]{1}[0-9]{7}\b'
+      description: "Indian passport number (1 letter + 7 digits)"
+      mask_template: "X{last3}"             # e.g., XXXXXXX123 not valid; use PASSPORT_XXX
+
+    card_number:
+      regex: '\b(?:\d{4}[-\s]?){3}\d{4}\b'
+      description: "16-digit payment card number"
+      mask_template: "XXXXXXXXXXXX{last4}"  # e.g., XXXXXXXXXXXX3456
+
+    account_number:
+      regex: '\b\d{9,18}\b'
+      description: "Bank account numbers (9–18 digits)"
+      mask_template: "XXXXXX{last4}"
+
+    phone:
+      regex: '\b(?:\+?91[-\s]?)?[6-9]\d{9}\b'
+      description: "Indian mobile numbers (with/without country code)"
+      mask_template: "XXXXXX{last4}"
+
+    email:
+      regex: '\b[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}\b'
+      description: "Email addresses"
+      mask_template: "{first_char}***@***.{domain_ext}"
+
+    date_of_birth:
+      regex: '\b(?:\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{4}[-/]\d{2}[-/]\d{2})\b'
+      description: "Date formats matching DOB patterns"
+      mask_template: "XX/XX/XXXX"
+
+    address:
+      # Address detection relies on NER hints + keyword matching, not regex alone
+      keywords: ["flat", "house no", "plot", "sector", "nagar", "colony",
+                 "road", "street", "lane", "district", "pin", "pincode"]
+      mask_template: "ADDRESS_REDACTED"
+
+  # Named entity tokens — replace full names with anonymised tokens
+  name_masking:
+    token_format: "CUSTOMER_{id}"     # e.g., CUSTOMER_001
+    max_customers_per_context: 20     # Support up to 20 named entities per document
+
+  # Audit
+  log_detections: true               # Log every PII detection event to security log
+  log_original_value: false          # NEVER log the actual PII value

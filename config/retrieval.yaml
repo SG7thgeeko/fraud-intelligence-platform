@@ -1,0 +1,62 @@
+# =============================================================================
+# retrieval.yaml — RAG Retrieval Engine Configuration
+# =============================================================================
+
+retrieval:
+  top_k: 5                      # Final number of documents returned after reranking
+  candidate_multiplier: 3       # Fetch top_k * multiplier candidates before reranking
+
+  # Dense vector search (sentence-transformers embeddings)
+  dense:
+    weight: 0.6                 # Weight in Reciprocal Rank Fusion (RRF)
+    similarity_threshold: 0.30  # Minimum cosine similarity to include a result
+
+  # Keyword / BM25 search
+  keyword:
+    weight: 0.4                 # Weight in RRF
+    k1: 1.5                     # BM25 term frequency saturation parameter
+    b: 0.75                     # BM25 length normalization parameter
+
+  # Reranker (Reciprocal Rank Fusion)
+  reranker:
+    k: 60                       # RRF constant (default 60, higher = less aggressive)
+
+  # Metadata filters applied before retrieval
+  filters:
+    enable_customer_filter: true    # Filter docs tagged to the specific customer_id
+    enable_type_filter: true        # Filter by document_type if specified
+
+chunking:
+  chunk_size: 512               # Characters per chunk
+  chunk_overlap: 64             # Overlap between consecutive chunks
+  min_chunk_size: 100           # Discard chunks shorter than this
+
+# Knowledge base document sources and their retrieval priority
+sources:
+  - name: previous_investigations
+    priority: 1                 # Retrieved first — most relevant context
+    document_type: investigation_report
+
+  - name: customer_disputes
+    priority: 2
+    document_type: dispute_record
+
+  - name: kyc_documents
+    priority: 3
+    document_type: kyc_document
+
+  - name: device_logs
+    priority: 4
+    document_type: device_log
+
+  - name: compliance_policies
+    priority: 5
+    document_type: compliance_policy
+
+  - name: merchant_profiles
+    priority: 6
+    document_type: merchant_profile
+
+  - name: blacklists
+    priority: 7
+    document_type: blacklist_entry

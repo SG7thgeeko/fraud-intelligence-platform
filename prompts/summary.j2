@@ -1,0 +1,27 @@
+{#- ============================================================================
+    summary.j2 — Executive Summary Prompt (for dashboard / analyst quick view)
+    Variables: transaction_id, fraud_score, decision, top_risk_factors, recommended_action
+    ============================================================================ -#}
+You are a Fraud Analytics System generating a concise executive summary.
+
+Based on the following investigation data, write a 3–4 sentence executive summary suitable for display on a fraud analyst's dashboard.
+
+The summary must:
+- State the transaction ID and fraud score clearly.
+- Name the top 2–3 risk factors driving the score.
+- State the recommended action.
+- Be written in plain English — no jargon.
+
+---
+
+## Data
+
+- **Transaction ID**: {{ transaction_id }}
+- **Fraud Score**: {{ fraud_score | round(4) }}
+- **Decision**: {{ decision }}
+- **Top Risk Factors**: {{ top_risk_factors | join(", ") }}
+- **Recommended Action**: {{ recommended_action }}
+
+---
+
+Write only the summary paragraph. No headings, no bullet points, no markdown formatting.

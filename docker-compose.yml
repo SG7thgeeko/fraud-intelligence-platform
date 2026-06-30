@@ -1,0 +1,175 @@
+# =============================================================================
+# Hybrid Financial Fraud Detection & Intelligent Context Audit System
+# Docker Compose — Development Profiles
+#
+# Usage:
+#   docker compose --profile core up -d       # PostgreSQL + Redis + RabbitMQ
+#   docker compose --profile ai up -d         # PostgreSQL + Ollama
+#   docker compose --profile agents up -d     # PostgreSQL + Redis + RabbitMQ
+#   docker compose --profile admin up -d      # PostgreSQL + pgAdmin
+#   docker compose --profile full up -d       # Everything
+#   docker compose down                        # Stop all
+#
+# Memory guidance (16 GB machine):
+#   core    profile: ~1.2 GB Docker overhead
+#   ai      profile: ~4.5 GB (Ollama Qwen 7B q4)
+#   full    profile: ~6–7 GB (without Ollama model loaded in VRAM)
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 16 with pgvector extension
+  # Profiles: core, ai, agents, admin, full
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: fraud_postgres
+    profiles: [core, ai, agents, admin, full]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fraud_detection}
+      POSTGRES_USER: ${POSTGRES_USER:-fraud_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fraud_password_change_me}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/app/scripts/init_db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fraud_user} -d ${POSTGRES_DB:-fraud_detection}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fraud_network
+
+  # ---------------------------------------------------------------------------
+  # Redis 7 — caching, session store, rate limiting counters
+  # Profiles: core, full
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: fraud_redis
+    profiles: [core, agents, full]
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - fraud_network
+
+  # ---------------------------------------------------------------------------
+  # RabbitMQ 3 — event bus with management UI
+  # Profiles: core, agents, full
+  # ---------------------------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: fraud_rabbitmq
+    profiles: [core, agents, full]
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-fraud_user}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-fraud_rabbitmq_change_me}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-/}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"           # AMQP protocol
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672" # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - fraud_network
+
+  # ---------------------------------------------------------------------------
+  # Ollama — local LLM inference server
+  # Profiles: ai, full
+  #
+  # First run: docker exec fraud_ollama ollama pull qwen2.5:7b-instruct-q4_K_M
+  # Switch model by updating config/llm.yaml and .env OLLAMA_MODEL
+  # ---------------------------------------------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    container_name: fraud_ollama
+    profiles: [ai, full]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama    # Persists downloaded models between restarts
+    environment:
+      - OLLAMA_KEEP_ALIVE=5m         # Unload model after 5 min idle (saves VRAM)
+    networks:
+      - fraud_network
+    # Note: GPU passthrough (if available) requires docker-compose override
+    # Add 'deploy: resources: reservations: devices: ...' for GPU support
+
+  # ---------------------------------------------------------------------------
+  # pgAdmin 4 — on-demand database administration
+  # Profiles: admin
+  #
+  # USE: docker compose --profile admin up -d
+  # STOP Ollama first to avoid RAM pressure: docker stop fraud_ollama
+  # Access: http://localhost:5050
+  # ---------------------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: fraud_pgadmin
+    profiles: [admin]
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@fraudsystem.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-pgadmin_password_change_me}
+      PGADMIN_CONFIG_SERVER_MODE: "False"     # Single-user mode (no login screen)
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./docker/pgadmin_servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - fraud_network
+
+# =============================================================================
+# Named Volumes — persist data between container restarts
+# =============================================================================
+volumes:
+  pgdata:
+    driver: local
+  redis_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  ollama_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+# =============================================================================
+# Network — isolated bridge network for all services
+# =============================================================================
+networks:
+  fraud_network:
+    driver: bridge
+    name: fraud_detection_network

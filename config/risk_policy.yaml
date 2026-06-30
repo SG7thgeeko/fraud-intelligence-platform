@@ -1,0 +1,47 @@
+# =============================================================================
+# risk_policy.yaml — Fraud Score Thresholds and Decision Rules
+# DO NOT hardcode these values in application code.
+# =============================================================================
+
+decision_engine:
+  thresholds:
+    approve:
+      max: 0.70            # Scores below this are auto-approved
+    review:
+      min: 0.70            # Scores in this range go to human review
+      max: 0.90
+    investigate:
+      min: 0.90            # Scores above this trigger AI investigation
+
+  # WebSocket notification events per decision
+  notifications:
+    approve: false         # No notification for routine approvals
+    review: true           # Notify analyst of review-required transactions
+    investigate: true      # Notify analyst that AI investigation has started
+
+escalation:
+  # After human review — what options are available
+  actions:
+    - APPROVE
+    - REJECT
+    - ESCALATE            # Escalate to senior analyst / compliance team
+
+  # Auto-escalate if no analyst action within this window (seconds)
+  review_timeout_seconds: 3600   # 1 hour
+
+velocity_rules:
+  # Flag transactions that breach these limits within the time window
+  max_transactions_per_hour: 10
+  max_amount_per_day: 500000     # INR
+  max_foreign_transactions_per_day: 3
+
+risk_factors:
+  # Feature weight hints for the decision engine narrative
+  # These do NOT affect ML model weights — they inform SHAP labeling
+  foreign_ip: high
+  device_mismatch: high
+  velocity_breach: high
+  large_amount: medium
+  new_device: medium
+  off_hours: low
+  new_merchant: low
