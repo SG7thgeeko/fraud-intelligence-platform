@@ -1,0 +1,52 @@
+<div class="flex flex-col gap-6">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight">System Metrics</h1>
+    <p class="text-muted">Real-time health and performance data.</p>
+  </div>
+
+  <div *ngIf="loading" class="flex items-center justify-center p-12 text-muted">
+    Loading metrics...
+  </div>
+
+  <div *ngIf="!loading && stats" class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div class="card flex flex-col gap-4">
+      <h3 class="text-lg font-semibold border-b border-[hsl(var(--border))] pb-2">Operational Metrics</h3>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-muted">Total Transactions Scored</span>
+        <span class="font-medium font-mono">{{ stats.total_transactions | number }}</span>
+      </div>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-muted">Average Fraud Score</span>
+        <span class="font-medium font-mono">{{ stats.average_fraud_score | number:'1.4-4' }}</span>
+      </div>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-muted">Pending Analyst Reviews</span>
+        <span class="font-medium font-mono">{{ stats.pending_reviews | number }}</span>
+      </div>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-muted">Human Override Rate</span>
+        <span class="font-medium font-mono">{{ (stats.analyst_override_rate * 100) | number:'1.2-2' }}%</span>
+      </div>
+    </div>
+    
+    <div class="card flex flex-col gap-4">
+      <h3 class="text-lg font-semibold border-b border-[hsl(var(--border))] pb-2">Infrastructure Health</h3>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-muted">API Status</span>
+        <span class="badge badge-low">HEALTHY</span>
+      </div>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-muted">WebSocket Clients Connected</span>
+        <span class="font-medium font-mono">{{ stats.websocket_clients }}</span>
+      </div>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-muted">RabbitMQ Event Bus</span>
+        <span class="badge badge-low">CONNECTED</span>
+      </div>
+      <div class="flex justify-between items-center py-1">
+        <span class="text-muted">PostgreSQL Database</span>
+        <span class="badge badge-low">CONNECTED</span>
+      </div>
+    </div>
+  </div>
+</div>

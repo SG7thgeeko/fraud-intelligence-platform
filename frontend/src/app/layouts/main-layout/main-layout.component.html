@@ -1,0 +1,11 @@
+<div class="flex" style="height: 100vh; background-color: hsl(var(--background))">
+  <app-sidebar style="width: 250px; border-right: 1px solid hsl(var(--border))"></app-sidebar>
+  
+  <div class="flex flex-col" style="flex: 1; overflow: hidden;">
+    <app-header style="height: 64px; border-bottom: 1px solid hsl(var(--border))"></app-header>
+    
+    <main style="flex: 1; overflow-y: auto; background-color: hsl(var(--muted)); padding: 1.5rem;">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<div class="flex items-center" style="height: 100vh; background-color: hsl(var(--muted)); justify-content: center;">
+  <div class="card" style="width: 100%; max-width: 400px;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h1 class="text-2xl font-semibold">Fraud Intelligence Platform</h1>
+      <p class="text-muted" style="margin-top: 0.5rem;">Sign in to your account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+      <div *ngIf="error" style="background-color: hsl(var(--destructive) / 0.1); color: hsl(var(--destructive)); padding: 0.75rem; border-radius: var(--radius); font-size: 0.875rem;">
+        {{ error }}
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="email" class="text-sm font-medium">Email address</label>
+        <input id="email" type="email" formControlName="email" class="input" placeholder="name@example.com" autofocus>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="password" class="text-sm font-medium">Password</label>
+        <input id="password" type="password" formControlName="password" class="input" placeholder="••••••••">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-top: 1rem;" [disabled]="loading || loginForm.invalid">
+        <span *ngIf="loading">Signing in...</span>
+        <span *ngIf="!loading">Sign In</span>
+      </button>
+    </form>
+  </div>
+</div>

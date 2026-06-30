@@ -1,0 +1,65 @@
+<div class="flex flex-col gap-6 h-full">
+  <div class="flex justify-between items-end">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Transactions</h1>
+      <p class="text-muted">View and monitor transaction queue.</p>
+    </div>
+    
+    <div class="flex gap-4">
+      <select class="input" style="width: auto;" [(ngModel)]="decisionFilter" (change)="fetchTransactions()">
+        <option value="">All Decisions</option>
+        <option value="APPROVE">Approve</option>
+        <option value="REVIEW">Review</option>
+        <option value="INVESTIGATE">Investigate</option>
+      </select>
+      
+      <select class="input" style="width: auto;" [(ngModel)]="statusFilter" (change)="fetchTransactions()">
+        <option value="">All Statuses</option>
+        <option value="COMPLETED">Completed</option>
+        <option value="UNDER_REVIEW">Under Review</option>
+        <option value="FAILED">Failed</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card flex-1 overflow-hidden flex flex-col p-0">
+    <div *ngIf="loading" class="flex items-center justify-center p-12 text-muted">
+      Loading transactions...
+    </div>
+
+    <div *ngIf="!loading && transactions.length === 0" class="flex items-center justify-center p-12 text-muted">
+      No transactions found matching criteria.
+    </div>
+
+    <div *ngIf="!loading && transactions.length > 0" class="overflow-auto">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="border-bottom: 1px solid hsl(var(--border));">
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Time</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Amount</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Score</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Decision</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Status</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tx of transactions" style="border-bottom: 1px solid hsl(var(--border)); transition: background-color 0.2s;" class="hover:bg-[hsl(var(--muted))]">
+            <td class="p-4 text-sm">{{ tx.timestamp | date:'short' }}</td>
+            <td class="p-4 text-sm font-medium">{{ tx.amount | currency:tx.currency }}</td>
+            <td class="p-4 text-sm">{{ tx.fraud_score | number:'1.3-3' }}</td>
+            <td class="p-4 text-sm">
+              <span class="badge" [ngClass]="getRiskClass(tx.decision)">{{ tx.decision }}</span>
+            </td>
+            <td class="p-4 text-sm">
+              <span class="text-xs font-medium text-muted">{{ tx.status }}</span>
+            </td>
+            <td class="p-4 text-right">
+              <a [routerLink]="['/transactions', tx.id]" class="btn btn-outline" style="height: 2rem; padding: 0 0.75rem; font-size: 0.75rem;">View</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

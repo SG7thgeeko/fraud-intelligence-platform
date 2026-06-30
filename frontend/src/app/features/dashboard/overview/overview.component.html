@@ -1,0 +1,62 @@
+<div class="flex flex-col gap-6">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight">Dashboard Overview</h1>
+    <p class="text-muted">System metrics and pending investigation queue.</p>
+  </div>
+
+  <div *ngIf="loading" class="flex items-center justify-center p-12 text-muted">
+    Loading metrics...
+  </div>
+
+  <div *ngIf="!loading && stats" class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+    <app-metric-card 
+      title="Total Transactions" 
+      [value]="stats.total_transactions | number"
+      description="Processed in current session">
+    </app-metric-card>
+
+    <app-metric-card 
+      title="Avg Fraud Score" 
+      [value]="stats.average_fraud_score | number:'1.2-2'"
+      description="Across all transactions">
+    </app-metric-card>
+
+    <app-metric-card 
+      title="Pending Reviews" 
+      [value]="stats.pending_reviews | number"
+      description="Awaiting analyst decision">
+    </app-metric-card>
+
+    <app-metric-card 
+      title="Override Rate" 
+      [value]="(stats.analyst_override_rate * 100) | number:'1.1-1' + '%'"
+      description="Human vs AI disagreements">
+    </app-metric-card>
+  </div>
+
+  <div *ngIf="!loading && stats" class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="card">
+      <h3 class="text-lg font-semibold mb-4">AI Decisions</h3>
+      <!-- We can integrate echarts here for pie chart -->
+      <div class="flex flex-col gap-2">
+        <div class="flex justify-between" *ngFor="let item of stats.decision_distribution | keyvalue">
+          <span class="text-muted capitalize">{{ item.key.toLowerCase() }}</span>
+          <span class="font-medium">{{ item.value }}</span>
+        </div>
+        <div *ngIf="(stats.decision_distribution | keyvalue).length === 0" class="text-muted text-sm italic">
+          No data available.
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3 class="text-lg font-semibold mb-4">System Health</h3>
+      <div class="flex flex-col gap-2">
+        <div class="flex justify-between">
+          <span class="text-muted">Active WebSocket Clients</span>
+          <span class="font-medium">{{ stats.websocket_clients }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

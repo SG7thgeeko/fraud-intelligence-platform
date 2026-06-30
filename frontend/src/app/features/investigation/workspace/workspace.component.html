@@ -1,0 +1,108 @@
+<div class="flex flex-col gap-6" *ngIf="loading">
+  <div class="flex items-center justify-center p-12 text-muted">
+    Loading investigation workspace...
+  </div>
+</div>
+
+<div class="flex flex-col h-full overflow-hidden" *ngIf="!loading && inv">
+  <div class="flex justify-between items-start mb-4 flex-shrink-0">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Investigation Workspace</h1>
+      <p class="text-muted">ID: {{ inv.investigation_id }}</p>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="badge badge-high">{{ inv.fraud_score | number:'1.3-3' }}</span>
+      <span class="badge badge-medium">{{ inv.decision }}</span>
+    </div>
+  </div>
+
+  <div class="grid flex-1 overflow-hidden" style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+    <!-- Left Column: Report & Evidence -->
+    <div class="flex flex-col overflow-hidden gap-4 h-full">
+      <div class="card flex-1 overflow-auto">
+        <h3 class="text-lg font-semibold mb-4 border-b border-[hsl(var(--border))] pb-2">AI Investigation Report</h3>
+        <div class="prose max-w-none prose-sm" [innerHTML]="reportHtml"></div>
+      </div>
+      
+      <div class="card max-h-64 overflow-auto" *ngIf="progressUpdates.length > 0">
+        <h3 class="text-sm font-semibold mb-2">Agent Progress</h3>
+        <div class="flex flex-col gap-1">
+          <div *ngFor="let p of progressUpdates" class="text-xs text-muted flex gap-2">
+            <span>[{{ p.timestamp | date:'shortTime' }}]</span>
+            <span class="font-medium">{{ p.stage }}:</span>
+            <span>{{ p.message }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Human Review -->
+    <div class="flex flex-col overflow-hidden gap-4 h-full">
+      <div class="card">
+        <h3 class="text-lg font-semibold mb-4 border-b border-[hsl(var(--border))] pb-2">Compliance Validation</h3>
+        <div class="text-sm">
+          <div class="flex justify-between mb-2">
+            <span class="text-muted">Compliance Score</span>
+            <span class="font-medium" [ngClass]="inv.compliance_score === 100 ? 'text-[hsl(var(--success))]' : 'text-[hsl(var(--destructive))]'">
+              {{ inv.compliance_score }} / 100
+            </span>
+          </div>
+          <ul class="list-disc pl-4 text-muted text-xs">
+            <li *ngFor="let finding of inv.compliance_findings">{{ finding }}</li>
+            <li *ngIf="!inv.compliance_findings?.length">No findings.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card flex-1 flex flex-col" *ngIf="!inv.analyst_decision">
+        <h3 class="text-lg font-semibold mb-4 border-b border-[hsl(var(--border))] pb-2">Analyst Review</h3>
+        
+        <form [formGroup]="reviewForm" (ngSubmit)="submitReview()" class="flex flex-col gap-4 flex-1">
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">Decision</label>
+            <select formControlName="decision" class="input">
+              <option value="">Select a decision...</option>
+              <option value="APPROVE">Approve (Not Fraud)</option>
+              <option value="REJECT">Reject (Fraud)</option>
+              <option value="ESCALATE">Escalate (Requires Supervisor)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-2 flex-1">
+            <label class="text-sm font-medium">Investigation Notes</label>
+            <textarea formControlName="notes" class="input flex-1" style="resize: none; padding-top: 0.5rem;" placeholder="Enter reasoning..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full" [disabled]="reviewForm.invalid">
+            Submit Review
+          </button>
+        </form>
+      </div>
+
+      <!-- If already reviewed -->
+      <div class="card" *ngIf="inv.analyst_decision">
+        <h3 class="text-lg font-semibold mb-4 border-b border-[hsl(var(--border))] pb-2">Analyst Review Completed</h3>
+        <div class="text-sm flex flex-col gap-2">
+          <div class="flex justify-between">
+            <span class="text-muted">Decision</span>
+            <span class="badge" [ngClass]="inv.analyst_decision === 'APPROVE' ? 'badge-low' : 'badge-high'">{{ inv.analyst_decision }}</span>
+          </div>
+          <div>
+            <span class="text-muted block mb-1">Notes</span>
+            <div class="p-3 bg-[hsl(var(--muted))] rounded-md text-xs whitespace-pre-wrap">
+              {{ inv.analyst_notes || 'No notes provided.' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Add some basic prose styles if tailwind typography isn't installed */
+::ng-deep .prose h1, ::ng-deep .prose h2, ::ng-deep .prose h3 { margin-top: 1.5em; margin-bottom: 0.5em; font-weight: 600; }
+::ng-deep .prose p { margin-top: 1em; margin-bottom: 1em; }
+::ng-deep .prose ul { list-style-type: disc; padding-left: 1.5em; }
+::ng-deep .prose li { margin-top: 0.25em; margin-bottom: 0.25em; }
+</style>

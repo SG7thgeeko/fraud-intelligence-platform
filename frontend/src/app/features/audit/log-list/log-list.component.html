@@ -1,0 +1,58 @@
+<div class="flex flex-col gap-6 h-full">
+  <div class="flex justify-between items-end">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Audit Trail</h1>
+      <p class="text-muted">Data lineage for ML decisions and human reviews.</p>
+    </div>
+  </div>
+
+  <div class="card flex-1 overflow-hidden flex flex-col p-0">
+    <div *ngIf="loading" class="flex items-center justify-center p-12 text-muted">
+      Loading audit trail...
+    </div>
+
+    <div *ngIf="!loading && entries.length === 0" class="flex items-center justify-center p-12 text-muted">
+      No audit records found.
+    </div>
+
+    <div *ngIf="!loading && entries.length > 0" class="overflow-auto">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="border-bottom: 1px solid hsl(var(--border));">
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Timestamp</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Transaction ID</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">ML Score</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">AI Decision</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Analyst Decision</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider text-right">View</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let entry of entries" style="border-bottom: 1px solid hsl(var(--border)); transition: background-color 0.2s;" class="hover:bg-[hsl(var(--muted))]">
+            <td class="p-4 text-sm whitespace-nowrap">{{ entry.created_at | date:'short' }}</td>
+            <td class="p-4 text-sm font-mono text-muted text-xs">{{ entry.transaction_id || '-' }}</td>
+            <td class="p-4 text-sm font-medium">{{ entry.fraud_score !== null ? (entry.fraud_score | number:'1.3-3') : '-' }}</td>
+            <td class="p-4 text-sm">
+              <span class="badge" *ngIf="entry.decision"
+                [ngClass]="{'badge-low': entry.decision === 'APPROVE', 'badge-medium': entry.decision === 'REVIEW', 'badge-high': entry.decision === 'INVESTIGATE'}">
+                {{ entry.decision }}
+              </span>
+              <span *ngIf="!entry.decision">-</span>
+            </td>
+            <td class="p-4 text-sm">
+              <span class="badge" *ngIf="entry.analyst_decision"
+                [ngClass]="{'badge-low': entry.analyst_decision === 'APPROVE', 'badge-high': entry.analyst_decision !== 'APPROVE'}">
+                {{ entry.analyst_decision }}
+              </span>
+              <span *ngIf="!entry.analyst_decision">-</span>
+            </td>
+            <td class="p-4 text-right">
+              <a *ngIf="entry.transaction_id" [routerLink]="['/transactions', entry.transaction_id]" class="btn btn-outline" style="height: 2rem; padding: 0 0.75rem; font-size: 0.75rem;">TX</a>
+              <a *ngIf="entry.job_id" [routerLink]="['/investigation', entry.job_id]" class="btn btn-outline" style="height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; margin-left: 0.5rem;">INV</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

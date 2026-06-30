@@ -1,0 +1,41 @@
+<div class="flex flex-col gap-6 h-full">
+  <div class="flex justify-between items-end">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Evidence Explorer</h1>
+      <p class="text-muted">Browse ingested regulatory and compliance documents for RAG.</p>
+    </div>
+  </div>
+
+  <div class="card flex-1 overflow-hidden flex flex-col p-0">
+    <div class="p-6 border-b border-[hsl(var(--border))]">
+      <p class="text-sm">
+        These documents are actively indexed in the pgvector store and automatically queried by the <strong>LangGraph Retrieval Agent</strong> during investigations. 
+      </p>
+    </div>
+    
+    <div class="overflow-auto">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="border-bottom: 1px solid hsl(var(--border)); bg-[hsl(var(--muted))]">
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Type</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Document Name</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider">Status</th>
+            <th class="p-4 text-xs font-semibold text-muted uppercase tracking-wider text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let source of sources" style="border-bottom: 1px solid hsl(var(--border));" class="hover:bg-[hsl(var(--muted))] transition-colors">
+            <td class="p-4 text-sm font-medium">
+              <span class="badge badge-low">{{ source.type }}</span>
+            </td>
+            <td class="p-4 text-sm">{{ source.name }}</td>
+            <td class="p-4 text-sm text-[hsl(var(--success))]">{{ source.status }}</td>
+            <td class="p-4 text-right">
+              <button class="btn btn-outline" style="height: 2rem; padding: 0 0.75rem; font-size: 0.75rem;">Re-index</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

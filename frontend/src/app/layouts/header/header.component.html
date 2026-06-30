@@ -1,0 +1,26 @@
+<div class="flex items-center justify-between h-full px-6 bg-[hsl(var(--card))]">
+  <!-- Left Side (Breadcrumbs / Title could go here, currently empty for future) -->
+  <div class="flex items-center gap-4">
+    <!-- Mobile Menu Toggle (future) -->
+  </div>
+
+  <!-- Right Side -->
+  <div class="flex items-center gap-6">
+    <!-- Connection Status -->
+    <div class="flex items-center gap-2 text-sm" [title]="isConnected ? 'Real-time notifications active' : 'Disconnected'">
+      <div class="w-2 h-2 rounded-full" 
+           [ngClass]="isConnected ? 'bg-[hsl(var(--success))]' : 'bg-[hsl(var(--destructive))]'">
+      </div>
+      <span class="text-muted hidden sm:inline-block">
+        {{ isConnected ? 'Connected' : 'Offline' }}
+      </span>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-4">
+      <button class="text-sm font-medium hover:text-[hsl(var(--primary))] transition-colors text-[hsl(var(--muted-foreground))]" (click)="logout()">
+        Sign out
+      </button>
+    </div>
+  </div>
+</div>
